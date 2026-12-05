@@ -1,6 +1,7 @@
 const { getDefaultConfig } = require("expo/metro-config");
 const defaultConfig = getDefaultConfig(__dirname);
 
+defaultConfig.resolver.extraNodeModules.events = require.resolve("events/");
 defaultConfig.resolver.extraNodeModules.stream =
   require.resolve("stream-browserify");
 defaultConfig.transformer.minifierConfig.compress.drop_console = true;
