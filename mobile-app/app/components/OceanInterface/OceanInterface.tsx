@@ -118,7 +118,7 @@ export function OceanInterface(): JSX.Element | null {
   const logger = useLogger();
   const dispatch = useAppDispatch();
   const client = useWhaleApiClient();
-  const { wallet, address } = useWalletContext();
+  const { wallet, account, address } = useWalletContext();
   const { getTransactionUrl } = useDeFiScanContext();
   const { network } = useNetworkContext();
   const { isFeatureAvailable } = useFeatureFlagContext();
@@ -285,6 +285,7 @@ export function OceanInterface(): JSX.Element | null {
           }
         })
         .catch((e: Error) => {
+          account?.signingInfoProvider?.clearCache();
           const errMsg = `${e.message}. Txid: ${transaction.tx.txId}`;
           setError(errMsg);
           logger.error(e);
