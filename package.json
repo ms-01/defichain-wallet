@@ -151,6 +151,27 @@
       "tag": true
     }
   },
+  "overrides": {
+    "@defichain/jellyfish-address": "https://github.com/ms-01/jellyfishsdk/releases/download/v4.1.0-beta.1/defichain-jellyfish-address-4.1.0-beta.1.tgz",
+    "@defichain/jellyfish-api-core": "https://github.com/ms-01/jellyfishsdk/releases/download/v4.1.0-beta.1/defichain-jellyfish-api-core-4.1.0-beta.1.tgz",
+    "@defichain/jellyfish-api-jsonrpc": "https://github.com/ms-01/jellyfishsdk/releases/download/v4.1.0-beta.1/defichain-jellyfish-api-jsonrpc-4.1.0-beta.1.tgz",
+    "@defichain/jellyfish-buffer": "https://github.com/ms-01/jellyfishsdk/releases/download/v4.1.0-beta.1/defichain-jellyfish-buffer-4.1.0-beta.1.tgz",
+    "@defichain/jellyfish-crypto": "https://github.com/ms-01/jellyfishsdk/releases/download/v4.1.0-beta.1/defichain-jellyfish-crypto-4.1.0-beta.1.tgz",
+    "@defichain/jellyfish-json": "https://github.com/ms-01/jellyfishsdk/releases/download/v4.1.0-beta.1/defichain-jellyfish-json-4.1.0-beta.1.tgz",
+    "@defichain/jellyfish-network": "https://github.com/ms-01/jellyfishsdk/releases/download/v4.1.0-beta.1/defichain-jellyfish-network-4.1.0-beta.1.tgz",
+    "@defichain/jellyfish-testing": "https://github.com/ms-01/jellyfishsdk/releases/download/v4.1.0-beta.1/defichain-jellyfish-testing-4.1.0-beta.1.tgz",
+    "@defichain/jellyfish-transaction": "https://github.com/ms-01/jellyfishsdk/releases/download/v4.1.0-beta.1/defichain-jellyfish-transaction-4.1.0-beta.1.tgz",
+    "@defichain/jellyfish-transaction-builder": "https://github.com/ms-01/jellyfishsdk/releases/download/v4.1.0-beta.1/defichain-jellyfish-transaction-builder-4.1.0-beta.1.tgz",
+    "@defichain/jellyfish-transaction-signature": "https://github.com/ms-01/jellyfishsdk/releases/download/v4.1.0-beta.1/defichain-jellyfish-transaction-signature-4.1.0-beta.1.tgz",
+    "@defichain/jellyfish-wallet": "https://github.com/ms-01/jellyfishsdk/releases/download/v4.1.0-beta.1/defichain-jellyfish-wallet-4.1.0-beta.1.tgz",
+    "@defichain/jellyfish-wallet-encrypted": "https://github.com/ms-01/jellyfishsdk/releases/download/v4.1.0-beta.1/defichain-jellyfish-wallet-encrypted-4.1.0-beta.1.tgz",
+    "@defichain/jellyfish-wallet-mnemonic": "https://github.com/ms-01/jellyfishsdk/releases/download/v4.1.0-beta.1/defichain-jellyfish-wallet-mnemonic-4.1.0-beta.1.tgz",
+    "@defichain/ocean-api-client": "https://github.com/ms-01/jellyfishsdk/releases/download/v4.1.0-beta.1/defichain-ocean-api-client-4.1.0-beta.1.tgz",
+    "@defichain/playground-api-client": "https://github.com/ms-01/jellyfishsdk/releases/download/v4.1.0-beta.1/defichain-playground-api-client-4.1.0-beta.1.tgz",
+    "@defichain/testcontainers": "https://github.com/ms-01/jellyfishsdk/releases/download/v4.1.0-beta.1/defichain-testcontainers-4.1.0-beta.1.tgz",
+    "@defichain/whale-api-client": "https://github.com/ms-01/jellyfishsdk/releases/download/v4.1.0-beta.1/defichain-whale-api-client-4.1.0-beta.1.tgz",
+    "@defichain/whale-api-wallet": "https://github.com/ms-01/jellyfishsdk/releases/download/v4.1.0-beta.1/defichain-whale-api-wallet-4.1.0-beta.1.tgz"
+  },
   "nyc": {
     "report-dir": "cypress-coverage",
     "all": true,
