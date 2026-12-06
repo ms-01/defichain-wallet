@@ -2347,5 +2347,11 @@
     "Continue": "Weiter",
     "Data is now collected to improve experience.": "Daten werden jetzt gesammelt, um das Erlebnis zu verbessern.",
     "As of the latest version, this wallet is now collecting non-identifiable performance-related data. You can choose to opt-out anytime from the settings page.": "Seit der neuesten Version sammelt diese Wallet anonymisierte, nicht identifizierbare leistungsbezogene Daten. Du kannst dich jederzeit auf der Einstellungsseite abmelden."
+  },
+  "components/OceanOutageBanner": {
+    "Unable to reach the Ocean API. Balances and data may be outdated.": "Die Ocean-API ist nicht erreichbar. Kontostände und Daten sind möglicherweise veraltet.",
+    "Retry": "Erneut versuchen",
+    "Reconnecting...": "Verbindung wird wiederhergestellt...",
+    "Switch Provider": "Anbieter wechseln"
   }
 }
