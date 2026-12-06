@@ -3,7 +3,7 @@ import {
   FeatureFlag,
   FeatureFlagID,
 } from "@waveshq/walletkit-core";
-import { useGetFeatureFlagsQuery } from "@waveshq/walletkit-ui/dist/store";
+import { useGetFeatureFlagsQuery } from "@store/website";
 import { useNetInfo } from "@react-native-community/netinfo";
 import { nativeApplicationVersion } from "expo-application";
 import {

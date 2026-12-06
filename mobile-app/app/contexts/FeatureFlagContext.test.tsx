@@ -45,7 +45,7 @@ jest.mock("@waveshq/walletkit-ui", () => ({
   }),
 }));
 
-jest.mock("@waveshq/walletkit-ui/dist/store", () => ({
+jest.mock("@store/website", () => ({
   useGetFeatureFlagsQuery: () => mockQueryState,
 }));
 
