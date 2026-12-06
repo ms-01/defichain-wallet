@@ -3,16 +3,15 @@ import {
   FeatureFlag,
   FeatureFlagID,
 } from "@waveshq/walletkit-core";
-import {
-  useGetFeatureFlagsQuery,
-  usePrefetch,
-} from "@waveshq/walletkit-ui/dist/store";
+import { useGetFeatureFlagsQuery } from "@waveshq/walletkit-ui/dist/store";
+import { useNetInfo } from "@react-native-community/netinfo";
 import { nativeApplicationVersion } from "expo-application";
 import {
   createContext,
   ReactElement,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react";
 import * as React from "react";
@@ -27,6 +26,7 @@ import {
 } from "@waveshq/walletkit-ui";
 
 const MAX_RETRY = 3;
+const RETRY_DELAY_MS = 10000;
 export interface FeatureFlagContextI {
   featureFlags: FeatureFlag[];
   enabledFeatures: FeatureFlagID[];
@@ -44,35 +44,71 @@ export function useFeatureFlagContext(): FeatureFlagContextI {
 
 export function FeatureFlagProvider(
   props: React.PropsWithChildren<any>,
-): JSX.Element | null {
+): JSX.Element {
   const { network } = useNetworkContext();
-  const { url, isCustomUrl } = useServiceProviderContext();
+  const { url } = useServiceProviderContext();
+  const queryKey = `${network}.${url}`;
   const {
-    data: featureFlags = [],
-    isLoading,
+    data: remoteFeatureFlags,
     isError,
+    isFetching,
     refetch,
-  } = useGetFeatureFlagsQuery(`${network}.${url}`);
+  } = useGetFeatureFlagsQuery(queryKey);
   const logger = useLogger();
+  const netInfo = useNetInfo();
 
-  const prefetchPage = usePrefetch("getFeatureFlags");
   const appVersion = nativeApplicationVersion ?? "0.0.0";
   const [enabledFeatures, setEnabledFeatures] = useState<FeatureFlagID[]>([]);
+  const [cachedFeatureFlags, setCachedFeatureFlags] = useState<FeatureFlag[]>(
+    [],
+  );
   const [retries, setRetries] = useState(0);
+  const wasConnectedRef = useRef<boolean | null>(null);
+
+  const featureFlags = remoteFeatureFlags ?? cachedFeatureFlags;
 
   useEffect(() => {
-    if (isError && retries < MAX_RETRY) {
-      setTimeout(() => {
-        prefetchPage({});
-      }, 10000);
-    } else if (!isError) {
-      prefetchPage({});
+    setRetries(0);
+  }, [queryKey]);
+
+  useEffect(() => {
+    if (remoteFeatureFlags !== undefined) {
+      setRetries(0);
+      setCachedFeatureFlags(remoteFeatureFlags);
+      FeatureFlagPersistence.setCachedFlags(remoteFeatureFlags).catch((err) =>
+        logger.error(err),
+      );
     }
-  }, [retries]);
+  }, [remoteFeatureFlags]);
 
   useEffect(() => {
-    refetch();
-  }, [network]);
+    if (!isError || isFetching || retries >= MAX_RETRY) {
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      setRetries((prev) => prev + 1);
+      refetch();
+    }, RETRY_DELAY_MS);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [isError, isFetching, retries, refetch]);
+
+  useEffect(() => {
+    const prevConnected = wasConnectedRef.current;
+    if (netInfo.isConnected !== null) {
+      wasConnectedRef.current = netInfo.isConnected;
+    }
+    if (
+      prevConnected === false &&
+      netInfo.isConnected === true &&
+      isError &&
+      !isFetching
+    ) {
+      setRetries(0);
+      refetch();
+    }
+  }, [netInfo.isConnected, isError, isFetching, refetch]);
 
   function isBetaFeature(featureId: FeatureFlagID): boolean {
     return featureFlags.some(
@@ -125,20 +161,25 @@ export function FeatureFlagProvider(
   };
 
   useEffect(() => {
+    let isMounted = true;
     FeatureFlagPersistence.get()
       .then((features) => {
-        setEnabledFeatures(features);
+        if (isMounted) {
+          setEnabledFeatures(features);
+        }
       })
       .catch((err) => logger.error(err));
+    FeatureFlagPersistence.getCachedFlags()
+      .then((flags) => {
+        if (isMounted) {
+          setCachedFeatureFlags((prev) => (prev.length > 0 ? prev : flags));
+        }
+      })
+      .catch((err) => logger.error(err));
+    return () => {
+      isMounted = false;
+    };
   }, []);
-
-  /*
-    If service provider === custom, we keep showing the app regardless if feature flags loaded to ensure app won't be stuck on white screen
-    Note: return null === app will be stuck at white screen until the feature flags API are applied
-  */
-  if (isLoading && !isCustomUrl) {
-    return null;
-  }
 
   const context: FeatureFlagContextI = {
     featureFlags,
@@ -154,11 +195,6 @@ export function FeatureFlagProvider(
         flag.stage === "beta",
     ),
   };
-
-  if (isError && !isLoading && retries < MAX_RETRY) {
-    setRetries(retries + 1);
-    return <></>;
-  }
 
   return (
     <FeatureFlagContext.Provider value={context}>
