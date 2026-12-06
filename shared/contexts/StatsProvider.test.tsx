@@ -1,12 +1,16 @@
 import React from "react";
-import { Text } from "react-native";
+import { Text, TouchableOpacity } from "react-native";
 import { configureStore } from "@reduxjs/toolkit";
 import { Provider } from "react-redux";
-import { act, render } from "@testing-library/react-native";
+import { act, fireEvent, render } from "@testing-library/react-native";
 import { WhaleClientTimeoutException } from "@defichain/whale-api-client";
 import { EnvironmentNetwork } from "@waveshq/walletkit-core";
 import { block } from "@waveshq/walletkit-ui/dist/store/block";
-import { STATS_TIMEOUT_MS, StatsProvider } from "./StatsProvider";
+import {
+  STATS_TIMEOUT_MS,
+  StatsProvider,
+  useStatsContext,
+} from "./StatsProvider";
 
 const mockStatsGet = jest.fn();
 const mockNewWhaleAPIClient = jest.fn();
@@ -275,5 +279,158 @@ describe("StatsProvider", () => {
 
     expect(store.getState().block.count).toBeUndefined();
     expect(store.getState().block.connected).toBe(false);
+  });
+
+  it("exposes retry() and isRetrying via useStatsContext for immediate manual retry and recovery", async () => {
+    let resolveRetry!: (val: any) => void;
+    mockStatsGet
+      .mockRejectedValueOnce(new WhaleClientTimeoutException(STATS_TIMEOUT_MS))
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveRetry = resolve;
+          }),
+      );
+
+    function Consumer(): JSX.Element {
+      const { retry, isRetrying } = useStatsContext();
+      return (
+        <>
+          <Text testID="retrying_state">{String(isRetrying)}</Text>
+          <TouchableOpacity testID="retry_btn" onPress={retry}>
+            <Text>Retry</Text>
+          </TouchableOpacity>
+        </>
+      );
+    }
+
+    const store = createTestStore();
+    const { getByTestId } = render(
+      <Provider store={store}>
+        <StatsProvider>
+          <Consumer />
+        </StatsProvider>
+      </Provider>,
+    );
+
+    // Initial poll fails at 1000ms
+    act(() => {
+      jest.advanceTimersByTime(1000);
+    });
+    await flushMicrotasks();
+    expect(mockStatsGet).toHaveBeenCalledTimes(1);
+    expect(store.getState().block.connected).toBe(false);
+    expect(getByTestId("retrying_state").props.children).toBe("false");
+
+    // Manual retry triggers immediately without waiting for 30s interval
+    fireEvent.press(getByTestId("retry_btn"));
+    expect(mockStatsGet).toHaveBeenCalledTimes(2);
+    expect(getByTestId("retrying_state").props.children).toBe("true");
+
+    // Pressing retry again while in-flight is a no-op
+    fireEvent.press(getByTestId("retry_btn"));
+    expect(mockStatsGet).toHaveBeenCalledTimes(2);
+
+    // Resolving manual retry clears isRetrying and restores connected state
+    resolveRetry({
+      count: { blocks: 4200001, masternodes: 5001 },
+      tvl: { dex: 654321 },
+    });
+    await flushMicrotasks();
+
+    expect(getByTestId("retrying_state").props.children).toBe("false");
+    expect(store.getState().block.connected).toBe(true);
+    expect(store.getState().block.count).toBe(4200001);
+  });
+
+  it("resets inFlight and isRetrying when provider URL changes while a previous request is pending", async () => {
+    let rejectDeadUrl!: (err: Error) => void;
+    mockStatsGet
+      .mockImplementationOnce(
+        () =>
+          new Promise((_resolve, reject) => {
+            rejectDeadUrl = reject;
+          }),
+      )
+      .mockResolvedValueOnce({
+        count: { blocks: 5000000, masternodes: 6000 },
+        tvl: { dex: 777777 },
+      });
+
+    function Consumer(): JSX.Element {
+      const { retry, isRetrying } = useStatsContext();
+      return (
+        <>
+          <Text testID="retrying_state">{String(isRetrying)}</Text>
+          <TouchableOpacity testID="retry_btn" onPress={retry}>
+            <Text>Retry</Text>
+          </TouchableOpacity>
+        </>
+      );
+    }
+
+    const store = createTestStore();
+    const { getByTestId, rerender } = render(
+      <Provider store={store}>
+        <StatsProvider>
+          <Consumer />
+        </StatsProvider>
+      </Provider>,
+    );
+
+    // Start a manual retry against the dead URL (leaves request pending & isRetrying = true)
+    fireEvent.press(getByTestId("retry_btn"));
+    expect(mockStatsGet).toHaveBeenCalledTimes(1);
+    expect(getByTestId("retrying_state").props.children).toBe("true");
+
+    // User switches Ocean provider URL while the dead URL request is still hanging
+    mockService = {
+      url: "https://healthy-ocean.example.com",
+      isCustomUrl: true,
+    };
+    rerender(
+      <Provider store={store}>
+        <StatsProvider>
+          <Consumer />
+        </StatsProvider>
+      </Provider>,
+    );
+
+    expect(getByTestId("retrying_state").props.children).toBe("false");
+
+    // New provider's initial health check fires at 1000ms and is NOT blocked by old request
+    act(() => {
+      jest.advanceTimersByTime(1000);
+    });
+    await flushMicrotasks();
+
+    expect(mockStatsGet).toHaveBeenCalledTimes(2);
+    expect(store.getState().block.connected).toBe(true);
+    expect(store.getState().block.count).toBe(5000000);
+
+    // Late rejection from the old dead URL must be ignored and not clobber connected state
+    rejectDeadUrl(new WhaleClientTimeoutException(STATS_TIMEOUT_MS));
+    await flushMicrotasks();
+
+    expect(store.getState().block.connected).toBe(true);
+    expect(store.getState().block.count).toBe(5000000);
+  });
+
+  it("returns safe default context values when useStatsContext is used outside StatsProvider", () => {
+    function StandaloneConsumer(): JSX.Element {
+      const { retry, isRetrying } = useStatsContext();
+      return (
+        <>
+          <Text testID="standalone_retrying">{String(isRetrying)}</Text>
+          <TouchableOpacity testID="standalone_retry" onPress={retry}>
+            <Text>Retry</Text>
+          </TouchableOpacity>
+        </>
+      );
+    }
+
+    const { getByTestId } = render(<StandaloneConsumer />);
+    expect(getByTestId("standalone_retrying").props.children).toBe("false");
+    expect(() => fireEvent.press(getByTestId("standalone_retry"))).not.toThrow();
   });
 });

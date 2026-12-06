@@ -1,11 +1,18 @@
-import React, { useEffect, useMemo, PropsWithChildren } from "react";
-import { useSelector } from "react-redux";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  PropsWithChildren,
+} from "react";
 import {
   isPlayground,
   newOceanOptions,
   newWhaleAPIClient,
 } from "@waveshq/walletkit-core";
-import { RootState } from "@store";
 import { block } from "@waveshq/walletkit-ui/dist/store/block";
 import {
   useNetworkContext,
@@ -16,6 +23,20 @@ import { useAppDispatch } from "@hooks/useAppDispatch";
 
 export const STATS_TIMEOUT_MS = 10000;
 
+export interface StatsContextI {
+  retry: () => void;
+  isRetrying: boolean;
+}
+
+const StatsContext = createContext<StatsContextI>({
+  retry: () => {},
+  isRetrying: false,
+});
+
+export function useStatsContext(): StatsContextI {
+  return useContext(StatsContext);
+}
+
 export function StatsProvider(
   props: PropsWithChildren<any>,
 ): JSX.Element | null {
@@ -23,7 +44,6 @@ export function StatsProvider(
   // Do not destructure, some trees/tests are not wrapped with ServiceProvider
   const service = useServiceProviderContext();
   const logger = useLogger();
-  const isPolling = useSelector((state: RootState) => state.block.isPolling);
   const api = useMemo(
     () =>
       newWhaleAPIClient({
@@ -35,27 +55,36 @@ export function StatsProvider(
   const interval: number = isPlayground(network) ? 3000 : 30000;
 
   const dispatch = useAppDispatch();
+  const [isRetrying, setIsRetrying] = useState<boolean>(false);
+  const inFlightRef = useRef<boolean>(false);
+  const generationRef = useRef<number>(0);
+  const isMountedRef = useRef<boolean>(true);
+  const loggerRef = useRef(logger);
+  loggerRef.current = logger;
 
   useEffect(() => {
-    // TODO: https://reactnative.dev/docs/appstate refactor to support app app refreshing
-    //  isPolling is a good indicator of background polling
-    //  we can use AppState to suspend and activate polling based on user activity
-    let intervalID: NodeJS.Timeout;
-    let timeoutID: NodeJS.Timeout;
-    let isCancelled = false;
-    let inFlight = false;
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
-    function refresh(): void {
-      if (isCancelled || inFlight) {
+  const refresh = useCallback(
+    (isManualRetry: boolean = false): void => {
+      if (inFlightRef.current) {
         return;
       }
-      inFlight = true;
+      const generation = generationRef.current;
+      inFlightRef.current = true;
+      if (isManualRetry && isMountedRef.current) {
+        setIsRetrying(true);
+      }
       dispatch(block.actions.setPolling(true));
       // if blockchain is connected successfully, update both lastSync & lastSuccessfulSync to current date
       api.stats
         .get()
         .then(({ count, tvl }) => {
-          if (isCancelled) {
+          if (generationRef.current !== generation) {
             return;
           }
           dispatch(
@@ -70,7 +99,7 @@ export function StatsProvider(
           dispatch(block.actions.setConnected(true));
         })
         .catch((err) => {
-          if (isCancelled) {
+          if (generationRef.current !== generation) {
             return;
           }
           // if blockchain is not connected successfully, only update value of lastSync to current date
@@ -82,30 +111,61 @@ export function StatsProvider(
             }),
           );
           dispatch(block.actions.setConnected(false));
-          logger.error(err);
+          loggerRef.current.error(err);
         })
         .finally(() => {
-          inFlight = false;
+          if (generationRef.current === generation) {
+            inFlightRef.current = false;
+            if (isManualRetry && isMountedRef.current) {
+              setIsRetrying(false);
+            }
+          }
         });
-    }
+    },
+    [api, dispatch],
+  );
 
-    if (!isPolling) {
-      timeoutID = setTimeout(() => {
+  const retry = useCallback((): void => {
+    refresh(true);
+  }, [refresh]);
+
+  useEffect(() => {
+    // TODO: https://reactnative.dev/docs/appstate refactor to support app app refreshing
+    //  isPolling is a good indicator of background polling
+    //  we can use AppState to suspend and activate polling based on user activity
+    let intervalID: NodeJS.Timeout;
+    const timeoutID: NodeJS.Timeout = setTimeout(() => {
+      refresh();
+      intervalID = setInterval(() => {
         refresh();
-        intervalID = setInterval(refresh, interval);
-      }, 1000);
-    }
+      }, interval);
+    }, 1000);
+
     return () => {
-      isCancelled = true;
+      generationRef.current += 1;
+      inFlightRef.current = false;
+      if (isMountedRef.current) {
+        setIsRetrying(false);
+      }
       dispatch(block.actions.setPolling(false));
       if (intervalID !== undefined) {
         clearInterval(intervalID);
       }
-      if (timeoutID !== undefined) {
-        clearTimeout(timeoutID);
-      }
+      clearTimeout(timeoutID);
     };
-  }, [api, interval, network, dispatch]);
+  }, [api, interval, network, dispatch, refresh]);
 
-  return <>{props.children}</>;
+  const contextValue = useMemo<StatsContextI>(
+    () => ({
+      retry,
+      isRetrying,
+    }),
+    [retry, isRetrying],
+  );
+
+  return (
+    <StatsContext.Provider value={contextValue}>
+      {props.children}
+    </StatsContext.Provider>
+  );
 }

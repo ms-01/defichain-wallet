@@ -1,8 +1,9 @@
-import { Text, Platform } from "react-native";
+import { Text, Platform, View } from "react-native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { getColor, tailwind } from "@tailwind";
 import { translate } from "@translations";
 import { OceanInterface } from "@components/OceanInterface/OceanInterface";
+import { OceanOutageBanner } from "@components/OceanOutageBanner";
 import {
   AuctionsIcon,
   DEXIcon,
@@ -44,8 +45,9 @@ export function BottomTabNavigator(): JSX.Element {
   const { isLight } = useThemeContext();
   const { domain } = useDomainContext();
   return (
-    <>
+    <View style={tailwind("flex-1")}>
       <OceanInterface />
+      <OceanOutageBanner />
 
       <BottomTab.Navigator
         initialRouteName="Portfolio"
@@ -136,7 +138,7 @@ export function BottomTabNavigator(): JSX.Element {
           </>
         )}
       </BottomTab.Navigator>
-    </>
+    </View>
   );
 }
 
