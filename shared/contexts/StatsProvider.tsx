@@ -1,20 +1,37 @@
-import React, { useEffect, PropsWithChildren } from "react";
+import React, { useEffect, useMemo, PropsWithChildren } from "react";
 import { useSelector } from "react-redux";
-import { isPlayground } from "@waveshq/walletkit-core";
+import {
+  isPlayground,
+  newOceanOptions,
+  newWhaleAPIClient,
+} from "@waveshq/walletkit-core";
 import { RootState } from "@store";
 import { block } from "@waveshq/walletkit-ui/dist/store/block";
-import { useNetworkContext } from "@waveshq/walletkit-ui";
+import {
+  useNetworkContext,
+  useServiceProviderContext,
+} from "@waveshq/walletkit-ui";
 import { useLogger } from "@shared-contexts/NativeLoggingProvider";
 import { useAppDispatch } from "@hooks/useAppDispatch";
-import { useWhaleApiClient } from "@waveshq/walletkit-ui/dist/contexts";
+
+export const STATS_TIMEOUT_MS = 10000;
 
 export function StatsProvider(
   props: PropsWithChildren<any>,
 ): JSX.Element | null {
   const { network } = useNetworkContext();
+  // Do not destructure, some trees/tests are not wrapped with ServiceProvider
+  const service = useServiceProviderContext();
   const logger = useLogger();
   const isPolling = useSelector((state: RootState) => state.block.isPolling);
-  const api = useWhaleApiClient();
+  const api = useMemo(
+    () =>
+      newWhaleAPIClient({
+        ...newOceanOptions(network, service?.url),
+        timeout: STATS_TIMEOUT_MS,
+      }),
+    [network, service?.url],
+  );
   const interval: number = isPlayground(network) ? 3000 : 30000;
 
   const dispatch = useAppDispatch();
@@ -25,13 +42,22 @@ export function StatsProvider(
     //  we can use AppState to suspend and activate polling based on user activity
     let intervalID: NodeJS.Timeout;
     let timeoutID: NodeJS.Timeout;
+    let isCancelled = false;
+    let inFlight = false;
 
     function refresh(): void {
+      if (isCancelled || inFlight) {
+        return;
+      }
+      inFlight = true;
       dispatch(block.actions.setPolling(true));
       // if blockchain is connected successfully, update both lastSync & lastSuccessfulSync to current date
       api.stats
         .get()
         .then(({ count, tvl }) => {
+          if (isCancelled) {
+            return;
+          }
           dispatch(
             block.actions.updateBlockDetails({
               count: count.blocks,
@@ -44,6 +70,9 @@ export function StatsProvider(
           dispatch(block.actions.setConnected(true));
         })
         .catch((err) => {
+          if (isCancelled) {
+            return;
+          }
           // if blockchain is not connected successfully, only update value of lastSync to current date
           dispatch(
             block.actions.updateBlockDetails({
@@ -54,6 +83,9 @@ export function StatsProvider(
           );
           dispatch(block.actions.setConnected(false));
           logger.error(err);
+        })
+        .finally(() => {
+          inFlight = false;
         });
     }
 
@@ -64,6 +96,7 @@ export function StatsProvider(
       }, 1000);
     }
     return () => {
+      isCancelled = true;
       dispatch(block.actions.setPolling(false));
       if (intervalID !== undefined) {
         clearInterval(intervalID);

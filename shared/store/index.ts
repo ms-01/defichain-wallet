@@ -6,9 +6,8 @@ import {
   block,
   ocean,
   wallet,
-  announcementWebsiteSlice,
-  statusWebsiteSlice,
 } from "@waveshq/walletkit-ui/dist/store";
+import { announcementWebsiteSlice, statusWebsiteSlice } from "./website";
 import { authentication } from "./authentication";
 import { loans } from "./loans";
 import { auctions } from "./auctions";
