@@ -562,7 +562,7 @@
     "About MetaChain (EVM)": "MetaChain (EVM)",
     "The MetaChain layer provides an EVM-compatible environment that allows developers familiar with Ethereum to build applications inside the DeFiChain ecosystem.": "MetaChain 层提供了一个与 EVM 兼容的环境，允许熟悉以太坊的开发人员在 DeFiChain 生态系统内构建应用程序。",
     "What tokens are supported between DVM and EVM bidirectionally?": "DVM 和 EVM 这两个之间支持哪些双向代币？",
-    "All dTokens are accepted. dTokens consist of:\ndStocks (dTSLA, dGOOG.) + DFI\n\nFor the full list, you may refer to https://defiscan.live/tokens on any tokens under DAT category.": "所有 dToken 均被接受。 dToken 包括：\ndStocks (dTSLA, dGOOG.) + DFI\n\n有关完整列表，您可以参考 https://defiscan.live/tokens 了解 DAT 类别下的任何代币。",
+    "All dTokens are accepted. dTokens consist of:\ndStocks (dTSLA, dGOOG.) + DFI\n\nFor the full list, you may refer to https://defiscan.defichain.live/tokens on any tokens under DAT category.": "所有 dToken 均被接受。 dToken 包括：\ndStocks (dTSLA, dGOOG.) + DFI\n\n有关完整列表，您可以参考 https://defiscan.defichain.live/tokens 了解 DAT 类别下的任何代币。",
     "How can I access the MetaChain layer from the Light Wallet?": "如何从轻钱包访问MetaChain层？",
     "Move your dTokens between native DeFiChain's native layer (DVM) and the MetaChain layer (EVM) bidirectionally.\n\nFor instance, transfer DFI/DUSD/dBTC or any other dToken from DVM to EVM and back, all directly within the Light Wallet.": "在原生 DeFiChain 的原链层 (DVM) 和 MetaChain 层 (EVM) 之间双向移动您的 dToken。\n\n例如，将 DFI/DUSD/dBTC 或任何其他 dToken 从 DVM 转移到 EVM 并返回，所有这些操作都直接在轻钱包内进行。",
     "Why would I need to move dTokens from DVM to EVM?": "为什么我需要将 dToken 从 DVM 转移到 EVM？",

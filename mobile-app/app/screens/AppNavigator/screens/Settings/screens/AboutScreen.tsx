@@ -13,6 +13,12 @@ import {
 import { getColor, tailwind } from "@tailwind";
 import { translate } from "@translations";
 import { NavigationProp, useNavigation } from "@react-navigation/native";
+import {
+  EXPLORER_BASE_URL,
+  PRIVACY_POLICY_URL,
+  SITE_URL,
+  WHITEPAPER_URL,
+} from "@shared-constants/settings";
 import { openURL } from "@api/linking";
 import { useFeatureFlagContext } from "@contexts/FeatureFlagContext";
 import { useThemeContext } from "@waveshq/walletkit-ui";
@@ -65,14 +71,14 @@ const MAIN_LINKS: AboutScreenLinks[] = [
     title: "DeFi Scan", // "DeFi Scan" does not need to be translated
     subtitle: "Track transactions, tokens and DEX pairs",
     iconName: "activity",
-    url: "https://defiscan.live/",
+    url: `${EXPLORER_BASE_URL}/`,
   },
   {
     testID: "official_website",
     title: "DeFiChain official website",
     subtitle: "Learn more about the native decentralized finance for Bitcoin",
     iconName: "mouse-pointer",
-    url: "https://defichain.com/",
+    url: `${SITE_URL}/`,
   },
 ];
 
@@ -80,7 +86,7 @@ const ABOUT_LINKS: AboutLinks[] = [
   {
     testID: "privacy_policy_button",
     title: "Privacy Policy",
-    url: "https://defichain.com/privacy-policy/",
+    url: PRIVACY_POLICY_URL,
   },
   {
     testID: "licenses_button",
@@ -90,7 +96,7 @@ const ABOUT_LINKS: AboutLinks[] = [
   {
     testID: "white_paper",
     title: "White Paper",
-    url: "https://defichain.com/white-paper/",
+    url: WHITEPAPER_URL,
   },
 ];
 

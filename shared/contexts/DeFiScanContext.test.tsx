@@ -1,6 +1,7 @@
 import { EnvironmentNetwork } from "@waveshq/walletkit-core";
 import { Text, View } from "react-native";
 import { render } from "@testing-library/react-native";
+import { EXPLORER_BASE_URL } from "@shared-constants/settings";
 import {
   getTxURLByNetwork,
   getURLByNetwork,
@@ -9,7 +10,7 @@ import {
 } from "./DeFiScanContext";
 
 describe("DeFiScanContext test", () => {
-  const baseDefiScanUrl = "https://defiscan.live";
+  const baseDefiScanUrl = EXPLORER_BASE_URL;
 
   it("should match the expected txn redirect url", () => {
     const txnId = "dummyTransactionIdForTesting";

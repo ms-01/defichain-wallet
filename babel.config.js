@@ -12,6 +12,7 @@ module.exports = function (api) {
           "@components": "./mobile-app/app/components",
           "@hooks": "./mobile-app/app/hooks",
           "@shared-api": "./shared/api",
+          "@shared-constants": "./shared/constants",
           "@shared-contexts": "./shared/contexts",
           "@shared-types": "./shared/types",
           "@shared-contracts": "./shared/contracts",

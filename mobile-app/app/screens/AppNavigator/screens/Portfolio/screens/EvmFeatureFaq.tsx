@@ -17,7 +17,7 @@ export function EvmFeatureFaq(): JSX.Element {
         {
           text: translate(
             "components/EvmFeatureFaq",
-            "All dTokens are accepted. dTokens consist of:\ndStocks (dTSLA, dGOOG.) + DFI\n\nFor the full list, you may refer to https://defiscan.live/tokens on any tokens under DAT category.",
+            "All dTokens are accepted. dTokens consist of:\ndStocks (dTSLA, dGOOG.) + DFI\n\nFor the full list, you may refer to https://defiscan.defichain.live/tokens on any tokens under DAT category.",
           ),
           type: "paragraph",
         },
