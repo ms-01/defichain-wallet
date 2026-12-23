@@ -2,6 +2,10 @@ import React, { createContext, useContext, useMemo } from "react";
 import { EnvironmentNetwork } from "@waveshq/walletkit-core";
 import { useNetworkContext } from "@waveshq/walletkit-ui";
 import {
+  EXPLORER_BASE_URL,
+  METASCAN_BASE_URL,
+} from "@shared-constants/settings";
+import {
   TD_CONTRACT_ADDR,
   getAddressFromDST20TokenId,
   stripEvmSuffixFromTokenId,
@@ -18,8 +22,8 @@ interface DeFiScanContextI {
 }
 
 const DeFiScanContext = createContext<DeFiScanContextI>(undefined as any);
-const baseDefiScanUrl = "https://defiscan.live";
-const baseMetaScanUrl = "https://meta.defiscan.live";
+const baseDefiScanUrl = EXPLORER_BASE_URL;
+const baseMetaScanUrl = METASCAN_BASE_URL;
 
 export function useDeFiScanContext(): DeFiScanContextI {
   return useContext(DeFiScanContext);

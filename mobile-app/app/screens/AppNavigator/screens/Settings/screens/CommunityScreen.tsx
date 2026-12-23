@@ -11,6 +11,7 @@ import {
 import { tailwind } from "@tailwind";
 import { translate } from "@translations";
 import { openURL } from "@api/linking";
+import { FAQ_URL } from "@shared-constants/settings";
 
 export function CommunityScreen(): JSX.Element {
   return (
@@ -55,7 +56,7 @@ const Communities: CommunityItem[] = [
   {
     id: "faq",
     title: "Frequently asked questions",
-    url: "https://defichain.com/learn/#faq",
+    url: FAQ_URL,
     icon: "help-circle",
   },
   {

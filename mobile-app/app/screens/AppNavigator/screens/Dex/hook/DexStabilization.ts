@@ -1,5 +1,6 @@
 import { AnnouncementData } from "@waveshq/walletkit-core";
 import { useLanguageContext } from "@shared-contexts/LanguageProvider";
+import { EXPLORER_DEX_URL } from "@shared-constants/settings";
 import { nativeApplicationVersion } from "expo-application";
 import { useCallback, useState } from "react";
 import { useTokenBestPath } from "@screens/AppNavigator/screens/Portfolio/hooks/TokenBestPath";
@@ -132,22 +133,22 @@ export function useDexStabilization(
       pair.tokenADisplaySymbol === "DUSD" &&
       pair.tokenBDisplaySymbol === "DFI"
     ) {
-      highFeesUrl = "https://defiscan.live/dex/DUSD";
+      highFeesUrl = `${EXPLORER_DEX_URL}/DUSD`;
     } else if (
       pair.tokenADisplaySymbol === "DUSD" &&
       pair.tokenBDisplaySymbol === "dUSDT"
     ) {
-      highFeesUrl = "https://defiscan.live/dex/dUSDT-DUSD";
+      highFeesUrl = `${EXPLORER_DEX_URL}/dUSDT-DUSD`;
     } else if (
       pair.tokenADisplaySymbol === "DUSD" &&
       pair.tokenBDisplaySymbol === "dUSDC"
     ) {
-      highFeesUrl = "https://defiscan.live/dex/dUSDC-DUSD";
+      highFeesUrl = `${EXPLORER_DEX_URL}/dUSDC-DUSD`;
     } else if (
       pair.tokenADisplaySymbol === "DUSD" &&
       pair.tokenBDisplaySymbol === "dEUROC"
     ) {
-      highFeesUrl = "https://defiscan.live/dex/dEUROC-DUSD";
+      highFeesUrl = `${EXPLORER_DEX_URL}/dEUROC-DUSD`;
     }
 
     return highFeesUrl;

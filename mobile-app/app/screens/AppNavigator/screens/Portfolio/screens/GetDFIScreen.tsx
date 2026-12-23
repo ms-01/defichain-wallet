@@ -13,6 +13,10 @@ import {
 import { useToast } from "react-native-toast-notifications";
 import { useThemeContext } from "@waveshq/walletkit-ui";
 import { useWalletContext } from "@shared-contexts/WalletContext";
+import {
+  EXPLORER_BASE_URL,
+  SITE_EXPLORE_DFI_URL,
+} from "@shared-constants/settings";
 import { getColor, tailwind } from "@tailwind";
 import { translate } from "@translations";
 import {
@@ -99,7 +103,7 @@ function StepOne({ onPress }: { onPress: () => void }): JSX.Element {
         </ThemedTouchableOpacityV2>
       </ThemedViewV2>
       <TouchableOpacity
-        onPress={async () => await openURL("https://defichain.com/explore/dfi")}
+        onPress={async () => await openURL(SITE_EXPLORE_DFI_URL)}
         style={tailwind("flex flex-row items-center mx-5 mt-2")}
       >
         <ThemedIcon
@@ -322,7 +326,7 @@ function DFIOraclePrice(): JSX.Element {
       )}
     >
       <TouchableOpacity
-        onPress={async () => await openURL("https://defiscan.live")}
+        onPress={async () => await openURL(EXPLORER_BASE_URL)}
         style={tailwind("flex flex-row items-center")}
       >
         <DFITokenIcon width={24} height={24} style={tailwind("mr-2")} />

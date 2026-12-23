@@ -23,6 +23,8 @@
       "@hooks/*": ["hooks/*"],
       "@shared-api": ["../../shared/api"],
       "@shared-api/*": ["../../shared/api/*"],
+      "@shared-constants": ["../../shared/constants"],
+      "@shared-constants/*": ["../../shared/constants/*"],
       "@shared-contexts": ["../../shared/contexts"],
       "@shared-contexts/*": ["../../shared/contexts/*"],
       "@shared-contracts": ["../../shared/contracts"],

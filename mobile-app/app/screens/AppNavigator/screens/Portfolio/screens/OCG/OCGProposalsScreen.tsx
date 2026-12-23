@@ -13,6 +13,7 @@ import { View } from "react-native";
 import { ButtonV2 } from "@components/ButtonV2";
 import { NavigationProp, useNavigation } from "@react-navigation/native";
 import { PortfolioParamList } from "@screens/AppNavigator/screens/Portfolio/PortfolioNavigator";
+import { DFIPS_ISSUES_URL } from "@shared-constants/settings";
 import { openURL } from "@api/linking";
 
 export function OCGProposalsScreen(): JSX.Element {
@@ -93,7 +94,7 @@ export function OCGProposalsScreen(): JSX.Element {
 }
 
 function DiscussionBanner(): JSX.Element {
-  const githubLink = "https://github.com/DeFiCh/dfips/issues";
+  const githubLink = DFIPS_ISSUES_URL;
   const redditLink = "https://www.reddit.com/r/defiblockchain/";
   return (
     <ThemedViewV2
